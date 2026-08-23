@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pookalam Designer · Onam 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..800&family=Work+Sans:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap');
+
+  :root{
+    --leaf-deep:  #0b3d2e;
+    --leaf-mid:   #145038;
+    --leaf-light: #1f6b4a;
+    --ivory:      #f6efdd;
+    --gold:       #e8a33d;
+    --gold-soft:  #f0c675;
+    --vermilion:  #c1442e;
+    --panel:      rgba(246,239,221,0.05);
+    --panel-line: rgba(246,239,221,0.14);
+    --focus:      #ffd873;
+  }
+
+  *{ box-sizing:border-box; }
+  body{
+    margin:0;
+    background: var(--leaf-deep);
+    color: var(--ivory);
+    font-family:'Work Sans', sans-serif;
+    min-height:100vh;
+  }
+  h1,h2,h3{ font-family:'Fraunces', serif; color: var(--gold-soft); margin:0; font-weight:600; }
+  :focus-visible{ outline:3px solid var(--focus); outline-offset:2px; border-radius:4px; }
+  button{ font-family:'Work Sans', sans-serif; }
+
+  header{
+    text-align:center;
+    padding: 34px 20px 20px;
+  }
+  header .eyebrow{
+    font-family:'Space Mono', monospace;
+    font-size:0.72rem;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    color: var(--gold-soft);
+    opacity:0.8;
+  }
+  header h1{ font-size: clamp(1.8rem, 5vw, 2.6rem); margin-top:6px; }
+  header p{ color: rgba(246,239,221,0.7); max-width:520px; margin: 10px auto 0; font-size:0.95rem; }
+
+  .layout{
+    display:grid;
+    grid-template-columns: 1fr 340px;
+    gap: 28px;
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 10px 24px 70px;
+    align-items:start;
+  }
+  @media (max-width: 900px){
+    .layout{ grid-template-columns: 1fr; }
+  }
+
+  /* ---------- stage ---------- */
+  .stage-card{
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    border-radius: 18px;
+    padding: 20px;
+  }
+
+  .courtyard{
+    border-radius: 14px;
+    padding: 24px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition: background 0.4s ease;
+  }
+  .courtyard.mud{ background: radial-gradient(circle at 50% 40%, #8a5a35, #6b431f); }
+  .courtyard.stone{ background: radial-gradient(circle at 50% 40%, #9aa39c, #6f766f); }
+  .courtyard.grass{ background: radial-gradient(circle at 50% 40%, #3f7d4a, #295232); }
+  .courtyard.night{ background: radial-gradient(circle at 50% 40%, #12241f, #061511); }
+
+  #pookalam-svg{ width:100%; max-width: 460px; height:auto; display:block; }
+  .ring-hit{ cursor:pointer; }
+  .ring-hit:hover, .ring-hit:focus{ filter: brightness(1.15); }
+
+  .ring-chip-row{
+    display:flex;
+    gap:6px;
+    overflow-x:auto;
+    margin-top:16px;
+    padding-bottom:4px;
+  }
+  .ring-chip{
+    flex:0 0 auto;
+    font-family:'Space Mono', monospace;
+    font-size:0.72rem;
+    padding:6px 11px;
+    border-radius:999px;
+    background: rgba(246,239,221,0.08);
+    border:1px solid var(--panel-line);
+    color: var(--ivory);
+    cursor:pointer;
+  }
+  .ring-chip.active{ background: var(--gold); color: var(--leaf-deep); border-color: var(--gold); font-weight:700; }
+
+  .stage-actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-top:16px;
+    justify-content:center;
+  }
+  .btn{
+    font-size:0.85rem;
+    padding:9px 16px;
+    border-radius:9px;
+    border:1px solid var(--panel-line);
+    background: rgba(246,239,221,0.06);
+    color: var(--ivory);
+    cursor:pointer;
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+  .btn:hover{ background: rgba(246,239,221,0.13); transform: translateY(-1px); }
+  .btn.primary{ background: var(--vermilion); border-color: var(--vermilion); color: var(--ivory); font-weight:600; }
+  .btn.primary:hover{ background: #a8391f; }
+  .btn.ghost{ opacity:0.85; }
+
+  /* ---------- control rail ---------- */
+  .panel{
+    background: var(--panel);
+    border:1px solid var(--panel-line);
+    border-radius: 18px;
+    padding: 20px;
+    position:sticky;
+    top: 20px;
+  }
+  .panel h2{ font-size:1.05rem; margin-bottom:4px; }
+  .panel .sel-note{
+    font-family:'Space Mono', monospace;
+    font-size:0.72rem;
+    color: var(--gold-soft);
+    margin-bottom:16px;
+  }
+
+  .field{ margin-bottom:20px; }
+  .field-label{
+    display:block;
+    font-family:'Space Mono', monospace;
+    font-size:0.7rem;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color: rgba(246,239,221,0.6);
+    margin-bottom:8px;
+  }
+
+  .swatches{ display:flex; flex-wrap:wrap; gap:8px; }
+  .swatch{
+    width:32px; height:32px;
+    border-radius:50%;
+    border: 2px solid transparent;
+    cursor:pointer;
+    padding:0;
+  }
+  .swatch.active{ border-color: var(--ivory); box-shadow: 0 0 0 2px var(--gold); }
+
+  .shapes{ display:flex; flex-wrap:wrap; gap:8px; }
+  .shape-btn{
+    padding:7px 12px;
+    border-radius:8px;
+    border:1px solid var(--panel-line);
+    background: rgba(246,239,221,0.05);
+    color: var(--ivory);
+    font-size:0.82rem;
+    cursor:pointer;
+  }
+  .shape-btn.active{ background: var(--gold); color:var(--leaf-deep); border-color:var(--gold); font-weight:600; }
+
+  .courtyard-picker{ display:flex; gap:8px; }
+  .cy-swatch{
+    width:28px; height:28px; border-radius:8px;
+    border:2px solid transparent; cursor:pointer;
+  }
+  .cy-swatch.active{ border-color: var(--gold); }
+
+  .center-picker{ display:flex; gap:8px; }
+
+  .divider-line{ height:1px; background: var(--panel-line); margin: 18px 0; }
+
+  .rail-actions{ display:flex; flex-direction:column; gap:10px; }
+
+  footer{ text-align:center; padding: 10px 20px 50px; color: rgba(246,239,221,0.55); font-size:0.82rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Onam 2026 · Atham to Thiruvonam</div>
+  <h1>Set your pookalam</h1>
+  <p>Add a ring, then click it in the carpet to pick its flower and colour — just like laying petals down by hand, one ring at a time.</p>
+</header>
+
+<div class="layout">
+
+  <div class="stage-card">
+    <div class="courtyard mud" id="courtyard">
+      <svg id="pookalam-svg" viewBox="0 0 520 520" role="img" aria-label="Your pookalam design"></svg>
+    </div>
+
+    <div class="ring-chip-row" id="ring-chip-row" aria-label="Select a ring to edit"></div>
+
+    <div class="stage-actions">
+      <button class="btn" id="add-ring">+ Add ring</button>
+      <button class="btn ghost" id="remove-ring">− Remove outer ring</button>
+      <button class="btn ghost" id="randomize">Surprise me</button>
+      <button class="btn ghost" id="reset">Reset</button>
+      <button class="btn primary" id="download">Download design</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2 id="panel-title">Ring 1</h2>
+    <div class="sel-note" id="panel-note">Editing the innermost ring</div>
+
+    <div class="field">
+      <span class="field-label">Flower colour</span>
+      <div class="swatches" id="swatches"></div>
+    </div>
+
+    <div class="field">
+      <span class="field-label">Flower type</span>
+      <div class="shapes" id="shapes"></div>
+    </div>
+
+    <div class="divider-line"></div>
+
+    <div class="field">
+      <span class="field-label">Centre motif</span>
+      <div class="center-picker" id="center-picker"></div>
+    </div>
+
+    <div class="field">
+      <span class="field-label">Courtyard</span>
+      <div class="courtyard-picker" id="courtyard-picker"></div>
+    </div>
+  </div>
+
+</div>
+
+<footer>Onam Ashamsakal — build one ring a day, the way it's really done.</footer>
+
+<script>
+(function(){
+  const COLORS = [
+    { name:"Marigold gold", hex:"#e8a33d" },
+    { name:"Vermilion red", hex:"#c1442e" },
+    { name:"Ivory white",   hex:"#f6efdd" },
+    { name:"Leaf green",    hex:"#1f6b4a" },
+    { name:"Blush pink",    hex:"#d1548a" },
+    { name:"Royal purple",  hex:"#6a4c93" },
+  ];
+  const SHAPES = [
+    { id:"marigold",      label:"Marigold" },
+    { id:"chrysanthemum", label:"Chrysanthemum" },
+    { id:"jasmine",       label:"Jasmine" },
+    { id:"hibiscus",      label:"Hibiscus" },
+    { id:"rose",          label:"Rose" },
+    { id:"leaf",          label:"Leaf" },
+  ];
+  const COURTYARDS = [
+    { id:"mud",   hex:"#8a5a35", label:"Swept earth" },
+    { id:"stone", hex:"#9aa39c", label:"Stone" },
+    { id:"grass", hex:"#3f7d4a", label:"Grass" },
+    { id:"night", hex:"#12241f", label:"Night" },
+  ];
+
+  let rings = [ { color: COLORS[0].hex, shape: "marigold" } ];
+  let selected = 0;
+  let centerMotif = "flower"; // none | flower | lamp
+  let courtyard = "mud";
+  const MAX_RINGS = 10;
+
+  const svg = document.getElementById('pookalam-svg');
+  const chipRow = document.getElementById('ring-chip-row');
+  const swatchesEl = document.getElementById('swatches');
+  const shapesEl = document.getElementById('shapes');
+  const centerPickerEl = document.getElementById('center-picker');
+  const courtyardPickerEl = document.getElementById('courtyard-picker');
+  const panelTitle = document.getElementById('panel-title');
+  const panelNote = document.getElementById('panel-note');
+  const courtyardEl = document.getElementById('courtyard');
+
+  const NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs){
+    const e = document.createElementNS(NS, tag);
+    for(const k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+
+  // ---- colour helper: shade(hex, -0.3) darkens 30%, shade(hex, 0.3) lightens 30% ----
+  function shade(hex, percent){
+    const f = parseInt(hex.slice(1), 16);
+    const t = percent < 0 ? 0 : 255;
+    const p = Math.abs(percent);
+    const R = f >> 16, G = (f >> 8) & 0x00FF, B = f & 0x0000FF;
+    return "#" + (0x1000000 +
+      (Math.round((t - R) * p) + R) * 0x10000 +
+      (Math.round((t - G) * p) + G) * 0x100 +
+      (Math.round((t - B) * p) + B)
+    ).toString(16).slice(1);
+  }
+
+  // teardrop petal, tip pointing toward -y, base at origin
+  function petalPath(w, h){
+    return `M0,0 Q${(w/2).toFixed(1)},${(-h*0.55).toFixed(1)} 0,${(-h).toFixed(1)} Q${(-w/2).toFixed(1)},${(-h*0.55).toFixed(1)} 0,0 Z`;
+  }
+  // narrow pointed petal (jasmine / chrysanthemum needle)
+  function needlePath(w, h){
+    return `M0,0 L${(w/2).toFixed(1)},${(-h*0.6).toFixed(1)} L0,${(-h).toFixed(1)} L${(-w/2).toFixed(1)},${(-h*0.6).toFixed(1)} Z`;
+  }
+  // cupped, rounder petal (rose)
+  function cupPath(w, h){
+    return `M0,0 C${(w*0.6).toFixed(1)},${(-h*0.2).toFixed(1)} ${(w*0.6).toFixed(1)},${(-h*0.8).toFixed(1)} 0,${(-h).toFixed(1)} `+
+           `C${(-w*0.6).toFixed(1)},${(-h*0.8).toFixed(1)} ${(-w*0.6).toFixed(1)},${(-h*0.2).toFixed(1)} 0,0 Z`;
+  }
+
+  function ring(count, pathFn, w, h, color, offsetDeg){
+    const g = el("g", {});
+    for(let i=0;i<count;i++){
+      const deg = (360/count)*i + (offsetDeg||0);
+      g.appendChild(el("path", { d: pathFn(w,h), fill:color, opacity:"0.96", transform:`rotate(${deg.toFixed(1)})` }));
+    }
+    return g;
+  }
+
+  function flowerMarigold(size, color){
+    const g = el("g", {});
+    g.appendChild(ring(10, petalPath, size*0.55, size*1.05, color, 0));
+    g.appendChild(ring(8,  petalPath, size*0.42, size*0.78, shade(color,-0.25), 18));
+    g.appendChild(el("circle", { r: size*0.22, fill: shade(color,-0.45) }));
+    return g;
+  }
+
+  function flowerChrysanthemum(size, color){
+    const g = el("g", {});
+    g.appendChild(ring(16, needlePath, size*0.16, size*1.3, color, 0));
+    g.appendChild(ring(12, needlePath, size*0.14, size*0.9, shade(color,-0.15), 15));
+    g.appendChild(el("circle", { r: size*0.16, fill: shade(color,-0.4) }));
+    return g;
+  }
+
+  function flowerJasmine(size, color){
+    const g = el("g", {});
+    const petalColor = color || "#f6efdd";
+    g.appendChild(ring(5, needlePath, size*0.32, size*1.1, petalColor, 0));
+    g.appendChild(el("circle", { r: size*0.15, fill:"#f9d94e" }));
+    return g;
+  }
+
+  function flowerHibiscus(size, color){
+    const g = el("g", {});
+    g.appendChild(ring(5, petalPath, size*0.85, size*1.15, color, 0));
+    g.appendChild(el("circle", { r: size*0.28, fill: shade(color,-0.5) }));
+    g.appendChild(el("line", { x1:"0", y1:"0", x2:"0", y2:(-size*0.55).toFixed(1), stroke: shade(color,-0.5), "stroke-width":"1.5" }));
+    g.appendChild(el("circle", { cx:"0", cy:(-size*0.55).toFixed(1), r: size*0.11, fill:"#f9d94e" }));
+    return g;
+  }
+
+  function flowerRose(size, color){
+    const g = el("g", {});
+    g.appendChild(ring(8, cupPath, size*0.6, size*1.0, color, 0));
+    g.appendChild(ring(6, cupPath, size*0.45, size*0.75, shade(color,-0.18), 22));
+    g.appendChild(ring(4, cupPath, size*0.3, size*0.48, shade(color,-0.32), 40));
+    return g;
+  }
+
+  function flowerLeaf(size){
+    const g = el("g", {});
+    const w = size*0.55, h = size*2.1;
+    g.appendChild(el("path", { d: needlePath(w,h), fill:"#2f6b3f" }));
+    g.appendChild(el("line", { x1:"0", y1:"0", x2:"0", y2:(-h*0.92).toFixed(1), stroke:"#17351f", "stroke-width":"1" }));
+    return g;
+  }
+
+  function drawFlower(type, x, y, angleRad, size, color){
+    const rotDeg = (angleRad*180/Math.PI) + 90;
+    const wrap = el("g", { transform:`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rotDeg.toFixed(1)})` });
+    let inner;
+    if(type === "chrysanthemum") inner = flowerChrysanthemum(size, color);
+    else if(type === "jasmine")  inner = flowerJasmine(size, color);
+    else if(type === "hibiscus") inner = flowerHibiscus(size, color);
+    else if(type === "rose")     inner = flowerRose(size, color);
+    else if(type === "leaf")     inner = flowerLeaf(size);
+    else                         inner = flowerMarigold(size, color); // default
+    wrap.appendChild(inner);
+    return wrap;
+  }
+
+  function renderCenter(g, cx, cy){
+    if(centerMotif === "none") return;
+    if(centerMotif === "lamp"){
+      const lamp = el("g", {});
+      lamp.appendChild(el("path", {
+        d:`M${cx-14},${cy+12} Q${cx},${cy-16} ${cx+14},${cy+12} Z`,
+        fill:"#e8a33d", stroke:"#6b1e23", "stroke-width":"2"
+      }));
+      lamp.appendChild(el("ellipse", { cx, cy:cy+12, rx:16, ry:5, fill:"#c1442e" }));
+      lamp.appendChild(el("circle", { cx, cy:cy-14, r:4, fill:"#f6efdd" }));
+      g.appendChild(lamp);
+      return;
+    }
+    // flower bud default — a small marigold at the very centre
+    g.appendChild(drawFlower("marigold", cx, cy, 0, 15, "#e8a33d"));
+  }
+
+  function render(){
+    svg.innerHTML = "";
+    const cx = 260, cy = 260;
+    const g = el("g", {});
+    svg.appendChild(g);
+    renderCenter(g, cx, cy);
+
+    rings.forEach((ringData, i) => {
+      const radius = 34 + i * 27;
+      const flowerCount = 6 + i*2;
+      const size = Math.max(8, 20 - i*1.0);
+      const ringGroup = el("g", { "data-ring": i });
+      const flowerLabel = (SHAPES.find(s => s.id === ringData.shape) || {label:"Marigold"}).label;
+
+      // invisible wide hit-ring for easy clicking/selecting
+      const hit = el("circle", {
+        cx, cy, r: radius, fill:"none", stroke:"transparent", "stroke-width":"24",
+        class:"ring-hit", tabindex:"0", role:"button",
+        "aria-label": `Ring ${i+1}, ${flowerLabel} flowers`
+      });
+      hit.addEventListener("click", () => selectRing(i));
+      hit.addEventListener("keydown", (e) => { if(e.key==="Enter" || e.key===" "){ e.preventDefault(); selectRing(i); }});
+      ringGroup.appendChild(hit);
+
+      for(let p=0;p<flowerCount;p++){
+        const angle = (p/flowerCount) * Math.PI*2;
+        const px = cx + radius*Math.cos(angle);
+        const py = cy + radius*Math.sin(angle);
+        ringGroup.appendChild(drawFlower(ringData.shape, px, py, angle, size, ringData.color));
+      }
+
+      if(i === selected){
+        ringGroup.appendChild(el("circle", {
+          cx, cy, r: radius, fill:"none", stroke:"#ffd873", "stroke-width":"1.5",
+          "stroke-dasharray":"4 5", opacity:"0.85"
+        }));
+      }
+      g.appendChild(ringGroup);
+    });
+  }
+
+  function selectRing(i){
+    selected = i;
+    renderPanel();
+    render();
+    renderChips();
+  }
+
+  function renderChips(){
+    chipRow.innerHTML = "";
+    rings.forEach((r, i) => {
+      const chip = document.createElement('button');
+      chip.type = "button";
+      chip.className = "ring-chip" + (i===selected ? " active" : "");
+      chip.textContent = "Ring " + (i+1);
+      chip.addEventListener("click", () => selectRing(i));
+      chipRow.appendChild(chip);
+    });
+  }
+
+  function renderPanel(){
+    const ring = rings[selected];
+    panelTitle.textContent = "Ring " + (selected+1);
+    panelNote.textContent = selected === 0 ? "Editing the innermost ring" :
+      (selected === rings.length-1 ? "Editing the outermost ring" : "Editing ring " + (selected+1) + " of " + rings.length);
+
+    swatchesEl.innerHTML = "";
+    COLORS.forEach(c => {
+      const b = document.createElement('button');
+      b.type="button";
+      b.className = "swatch" + (ring.color === c.hex ? " active" : "");
+      b.style.background = c.hex;
+      b.setAttribute("aria-label", c.name);
+      b.title = c.name;
+      b.addEventListener("click", () => { ring.color = c.hex; renderPanel(); render(); });
+      swatchesEl.appendChild(b);
+    });
+
+    shapesEl.innerHTML = "";
+    SHAPES.forEach(s => {
+      const b = document.createElement('button');
+      b.type="button";
+      b.className = "shape-btn" + (ring.shape === s.id ? " active" : "");
+      b.textContent = s.label;
+      b.addEventListener("click", () => { ring.shape = s.id; renderPanel(); render(); });
+      shapesEl.appendChild(b);
+    });
+  }
+
+  function renderCenterPicker(){
+    const opts = [
+      { id:"none", label:"None" },
+      { id:"flower", label:"Flower" },
+      { id:"lamp", label:"Lamp" },
+    ];
+    centerPickerEl.innerHTML = "";
+    opts.forEach(o => {
+      const b = document.createElement('button');
+      b.type="button";
+      b.className = "shape-btn" + (centerMotif===o.id ? " active" : "");
+      b.textContent = o.label;
+      b.addEventListener("click", () => { centerMotif = o.id; renderCenterPicker(); render(); });
+      centerPickerEl.appendChild(b);
+    });
+  }
+
+  function renderCourtyardPicker(){
+    courtyardPickerEl.innerHTML = "";
+    COURTYARDS.forEach(c => {
+      const b = document.createElement('button');
+      b.type="button";
+      b.className = "cy-swatch" + (courtyard===c.id ? " active" : "");
+      b.style.background = c.hex;
+      b.title = c.label;
+      b.setAttribute("aria-label", c.label);
+      b.addEventListener("click", () => {
+        courtyard = c.id;
+        courtyardEl.className = "courtyard " + c.id;
+        renderCourtyardPicker();
+      });
+      courtyardPickerEl.appendChild(b);
+    });
+  }
+
+  document.getElementById('add-ring').addEventListener('click', () => {
+    if(rings.length >= MAX_RINGS) return;
+    const nextColor = COLORS[rings.length % COLORS.length].hex;
+    rings.push({ color: nextColor, shape: "marigold" });
+    selectRing(rings.length - 1);
+  });
+
+  document.getElementById('remove-ring').addEventListener('click', () => {
+    if(rings.length <= 1) return;
+    rings.pop();
+    selected = Math.min(selected, rings.length-1);
+    selectRing(selected);
+  });
+
+  document.getElementById('randomize').addEventListener('click', () => {
+    rings.forEach(r => {
+      r.color = COLORS[Math.floor(Math.random()*COLORS.length)].hex;
+      r.shape = SHAPES[Math.floor(Math.random()*SHAPES.length)].id;
+    });
+    renderPanel();
+    render();
+  });
+
+  document.getElementById('reset').addEventListener('click', () => {
+    rings = [ { color: COLORS[0].hex, shape: "marigold" } ];
+    selected = 0;
+    centerMotif = "flower";
+    renderCenterPicker();
+    selectRing(0);
+  });
+
+  document.getElementById('download').addEventListener('click', () => {
+    const cyHex = COURTYARDS.find(c => c.id === courtyard).hex;
+    const serializer = new XMLSerializer();
+    const svgString = serializer.serializeToString(svg);
+    const svgBlob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(svgBlob);
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1040; canvas.height = 1040;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = cyHex;
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      const link = document.createElement('a');
+      link.download = "pookalam-design.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    };
+    img.src = url;
+  });
+
+  // init
+  renderChips();
+  renderPanel();
+  renderCenterPicker();
+  renderCourtyardPicker();
+  render();
+})();
+</script>
+</body>
+</html>
